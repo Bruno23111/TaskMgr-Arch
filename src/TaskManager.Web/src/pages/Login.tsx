@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { mensagemDeErro } from '../api'
 import { useAuth } from '../auth'
+import { podeAlternarArquitetura } from '../arquitetura'
+import SeletorArquitetura from '../SeletorArquitetura'
 import { Icone } from '../components'
 
 export default function Login() {
@@ -34,8 +36,9 @@ export default function Login() {
         <div className="login-cabecalho">
           <span className="marca-icone grande"><Icone nome="logo" tamanho={24} /></span>
           <h1>Entrar no TaskMgr</h1>
-          <p className="subtitulo">Use a conta criada pelo Gestor da equipe.</p>
+          <p className="subtitulo">{podeAlternarArquitetura ? 'Use a conta de demonstração recebida.' : 'Use a conta criada pelo Gestor da equipe.'}</p>
         </div>
+        <SeletorArquitetura />
         <label>
           E-mail
           <input name="email" type="email" autoComplete="username" required autoFocus />
@@ -44,6 +47,9 @@ export default function Login() {
           Senha
           <input name="senha" type="password" autoComplete="current-password" required />
         </label>
+        {enviando && podeAlternarArquitetura && (
+          <p className="subtitulo" role="status">Conectando à API. O primeiro acesso pode levar cerca de um minuto.</p>
+        )}
         {erro && (
           <p className="alerta" role="alert"><Icone nome="alerta" /> <span>{erro}</span></p>
         )}

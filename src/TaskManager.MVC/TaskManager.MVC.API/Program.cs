@@ -1,7 +1,9 @@
+using TaskManager.Deployment;
 using TaskManager.MVC.API.Configuration;
 using TaskManager.MVC.API.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
+var render = RenderHosting.Configure(builder);
 
 builder.Services.AddTaskManagerMvc(builder.Configuration);
 
@@ -22,7 +24,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (render)
+    app.UseRenderHosting();
+else
+    app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();

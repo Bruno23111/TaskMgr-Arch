@@ -324,3 +324,21 @@ select.pilula option { background: var(--superficie); color: var(--texto); }
   .acoes button { min-height: 40px; }
   .paginacao { justify-content: center; }
 }
+
+.seletor-arquitetura {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.seletor-arquitetura select {
+  width: auto;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .topo:has(.seletor-arquitetura),
+  .usuario:has(.seletor-arquitetura) {
+    flex-wrap: wrap;
+  }
+}

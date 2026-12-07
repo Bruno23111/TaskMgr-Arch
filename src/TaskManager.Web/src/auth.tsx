@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { api, configurarApi } from './api'
+import { arquitetura, baseApi, podeAlternarArquitetura } from './arquitetura'
 
 interface Sessao { token: string; expiraEm: string; usuarioId: string; email: string; papeis: string[] }
 
@@ -11,7 +12,11 @@ interface AuthValue {
   logout: () => void
 }
 
-const CHAVE = 'taskmgr.sessao'
+const CHAVE = podeAlternarArquitetura ? `taskmgr.sessao.${arquitetura}.${baseApi}` : 'taskmgr.sessao'
+
+function armazenamento() {
+  return podeAlternarArquitetura ? sessionStorage : localStorage
+}
 // JwtSecurityTokenHandler encurta ClaimTypes.Role para "role"; o nome longo cobre emissores sem esse mapeamento.
 const ROLE_LONGO = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
 
@@ -25,7 +30,7 @@ function lerToken(token: string): Pick<Sessao, 'usuarioId' | 'email' | 'papeis'>
 
 function carregar(): Sessao | null {
   try {
-    const sessao: Sessao | null = JSON.parse(localStorage.getItem(CHAVE) ?? 'null')
+    const sessao: Sessao | null = JSON.parse(armazenamento().getItem(CHAVE) ?? 'null')
     return sessao && new Date(sessao.expiraEm) > new Date() ? sessao : null
   } catch {
     return null
@@ -34,8 +39,8 @@ function carregar(): Sessao | null {
 
 function salvar(sessao: Sessao | null) {
   try {
-    if (sessao) localStorage.setItem(CHAVE, JSON.stringify(sessao))
-    else localStorage.removeItem(CHAVE)
+    if (sessao) armazenamento().setItem(CHAVE, JSON.stringify(sessao))
+    else armazenamento().removeItem(CHAVE)
   } catch {
     // Sem storage a sessão vale só até recarregar a página.
   }

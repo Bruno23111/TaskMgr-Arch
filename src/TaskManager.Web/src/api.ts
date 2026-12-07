@@ -1,3 +1,5 @@
+import { baseApi, podeAlternarArquitetura } from './arquitetura'
+
 // Cliente HTTP único: injeta o JWT e converte problem+json em ApiError (contrato em docs/openapi/taskmgr-v1.yaml).
 
 export type Categoria = 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDA'
@@ -42,17 +44,23 @@ export function configurarApi(novoToken: string | null, onUnauthorized: () => vo
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {}
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
-  if (token) headers.Authorization = `Bearer ${token}`
+  const tokenDaRequisicao = token
+  if (tokenDaRequisicao) headers.Authorization = `Bearer ${tokenDaRequisicao}`
 
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${baseApi}${path}`, {
+    signal: podeAlternarArquitetura ? AbortSignal.timeout(120_000) : undefined,
+    redirect: podeAlternarArquitetura ? 'error' : 'follow',
     method: options.method ?? 'GET',
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   })
 
   // 401 com token = sessão expirada ou conta desativada; sem token é só login errado.
-  if (res.status === 401 && token) aoExpirar()
+  if (res.status === 401 && tokenDaRequisicao && tokenDaRequisicao === token) aoExpirar()
   if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({})))
+  if (podeAlternarArquitetura && res.status !== 204 && !res.headers.get('content-type')?.includes('application/json')) {
+    throw new ApiError(503, {})
+  }
   return (res.status === 204 ? undefined : await res.json()) as T
 }
 
@@ -74,7 +82,12 @@ const MENSAGENS: Record<string, string> = {
 }
 
 export function mensagemDeErro(erro: unknown): string {
-  if (!(erro instanceof ApiError)) return 'Não foi possível falar com a API.'
+  if (!(erro instanceof ApiError) || (podeAlternarArquitetura && [502, 503, 504].includes(erro.status))) {
+    return podeAlternarArquitetura
+      ? 'A API pode estar iniciando. Aguarde alguns instantes e tente novamente.'
+      : 'Não foi possível falar com a API.'
+  }
+  if (erro.status === 429) return 'Muitas tentativas de login. Aguarde 30 segundos e tente novamente.'
   const campos = Object.values(erro.errors ?? {}).flat()
   const base = (erro.code && MENSAGENS[erro.code]) || erro.message
   return campos.length ? `${base} ${campos.join(' ')}` : base
