@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, RotaPrivada, useAuth } from './auth'
 import { Icone } from './components'
+import SeletorArquitetura from './SeletorArquitetura'
 import Login from './pages/Login'
 import Projetos from './pages/Projetos'
 import Tarefas from './pages/Tarefas'
@@ -15,6 +16,7 @@ function Layout() {
           TaskMgr
         </Link>
         <div className="usuario">
+          <SeletorArquitetura />
           <span className="avatar" aria-hidden="true">{sessao?.email.charAt(0).toUpperCase()}</span>
           <span className="usuario-info">
             <span className="usuario-email">{sessao?.email}</span>

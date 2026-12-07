@@ -1,3 +1,4 @@
+using TaskManager.Deployment;
 using TaskManager.CleanArch.Application.DependencyInjection;
 using TaskManager.CleanArch.WebAPI.Configuration;
 using TaskManager.CleanArch.Infrastructure.DependencyInjection;
@@ -6,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+var render = RenderHosting.Configure(builder);
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
@@ -39,7 +41,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (render)
+    app.UseRenderHosting();
+else
+    app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();

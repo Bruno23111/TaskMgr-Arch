@@ -1,0 +1,13 @@
+**
+!global.json
+!deployment/
+!deployment/RenderHosting.cs
+!src/
+!src/TaskManager.MVC/
+!src/TaskManager.MVC/**
+!src/TaskManager.CleanArch/
+!src/TaskManager.CleanArch/**
+**/bin
+**/obj
+**/.env*
+**/appsettings.*.json

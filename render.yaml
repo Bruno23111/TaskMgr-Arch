@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: taskmgr-mvc
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: checksPass
+    dockerContext: .
+    dockerfilePath: ./src/TaskManager.MVC/Dockerfile
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Deployment__Render
+        value: "true"
+      - key: ConnectionStrings__TaskManager
+        sync: false
+      - key: Jwt__ChaveSecreta
+        generateValue: true
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: DOTNET_gcServer
+        value: "0"
+      - key: Logging__LogLevel__Default
+        value: Warning
+      - key: Logging__LogLevel__Npgsql
+        value: None
+      - key: Jwt__Emissor
+        value: taskmgr-mvc
+      - key: Jwt__Audiencia
+        value: taskmgr-web-mvc
+  - type: web
+    name: taskmgr-clean
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: checksPass
+    dockerContext: .
+    dockerfilePath: ./src/TaskManager.CleanArch/Dockerfile
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Deployment__Render
+        value: "true"
+      - key: ConnectionStrings__TaskManager
+        sync: false
+      - key: Jwt__ChaveSecreta
+        generateValue: true
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: DOTNET_gcServer
+        value: "0"
+      - key: Logging__LogLevel__Default
+        value: Warning
+      - key: Logging__LogLevel__Npgsql
+        value: None
+      - key: Jwt__Emissor
+        value: taskmgr-clean
+      - key: Jwt__Audiencia
+        value: taskmgr-web-clean
